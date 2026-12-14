@@ -1,0 +1,108 @@
+# Dependabot — free GitHub bot that opens PRs to keep dependencies current.
+#
+# Security fixes arrive as soon as an advisory is published, whatever the
+# schedule below says. The weekly schedule is for ordinary version bumps.
+# Every PR it opens runs through CI, so a bump that breaks the tests shows red
+# before anyone merges it.
+
+version: 2
+updates:
+
+  - package-ecosystem: pip
+    directory: "/backend"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: "deps(backend)"
+    ignore:
+      # Deliberately pinned in requirements.txt: passlib 1.7.4 cannot work
+      # with bcrypt >= 4.1 cleanly, and bcrypt 5 breaks every password hash.
+      # A bump to 5.0.0 was merged once and took login down; this stops it
+      # being offered again. Remove when passlib is replaced.
+      - dependency-name: bcrypt
+    groups:
+      # One PR for every minor/patch bump in this directory, so a quiet week
+      # is one PR to review rather than twelve. Major versions stay separate
+      # because those are the ones that break things.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: "/frontend"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: "deps(frontend)"
+    groups:
+      # One PR for every minor/patch bump in this directory, so a quiet week
+      # is one PR to review rather than twelve. Major versions stay separate
+      # because those are the ones that break things.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: "/backend"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: "deps(backend-docker)"
+    ignore:
+      # The Python version is a decision, not a routine update: CI tests on
+      # 3.11 (setup-python in ci.yml), so the image must run the same
+      # version. Moving to 3.14 means changing both together, on purpose.
+      # Digest and patch updates within 3.11 still come through.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    groups:
+      # One PR for every minor/patch bump in this directory, so a quiet week
+      # is one PR to review rather than twelve. Major versions stay separate
+      # because those are the ones that break things.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: "/frontend"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: "deps(frontend-docker)"
+    ignore:
+      # Node majors: odd-numbered releases (23, 25, ...) are short-lived and
+      # never become LTS, and Dependabot offers them anyway. Move to the next
+      # even-numbered LTS deliberately, alongside node-version in ci.yml.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    groups:
+      # One PR for every minor/patch bump in this directory, so a quiet week
+      # is one PR to review rather than twelve. Major versions stay separate
+      # because those are the ones that break things.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: "deps(ci)"
+    groups:
+      # One PR for every minor/patch bump in this directory, so a quiet week
+      # is one PR to review rather than twelve. Major versions stay separate
+      # because those are the ones that break things.
+      minor-and-patch:
+        update-types: [minor, patch]
